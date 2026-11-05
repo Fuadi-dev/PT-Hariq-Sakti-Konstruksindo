@@ -127,10 +127,10 @@ const waUrl = computed(() => {
         class="fixed top-0 left-0 right-0 z-50 w-full transition-all duration-300 ease-in-out select-none"
         :class="[
             isAtTop
-                ? 'bg-transparent border-b border-transparent shadow-none'
+                ? 'bg-zinc-950 border-b border-white/10 shadow-lg md:bg-transparent md:border-transparent md:shadow-none'
                 : isScrolledPastHero
-                    ? 'bg-white/95 backdrop-blur-md border-b border-zinc-200/90 shadow-sm'
-                    : 'bg-zinc-950/85 backdrop-blur-md border-b border-white/10 shadow-lg'
+                    ? 'bg-white md:bg-white/95 backdrop-blur-md border-b border-zinc-200/90 shadow-sm'
+                    : 'bg-zinc-950 md:bg-zinc-950/85 backdrop-blur-md border-b border-white/10 shadow-lg'
         ]"
     >
         <div class="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 h-20 flex items-center justify-between transition-all duration-300">
@@ -257,8 +257,8 @@ const waUrl = computed(() => {
                 class="md:hidden border-b px-5 py-6 flex flex-col gap-3 shadow-2xl transition-all duration-300"
                 :class="[
                     (!isAtTop && isScrolledPastHero)
-                        ? 'bg-white/98 border-zinc-200 text-zinc-900'
-                        : 'bg-zinc-950/98 border-white/10 text-white'
+                        ? 'bg-white border-zinc-200 text-zinc-900'
+                        : 'bg-zinc-950 border-white/10 text-white'
                 ]"
             >
                 <a
