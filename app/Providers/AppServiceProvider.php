@@ -6,6 +6,7 @@ use App\Models\ActivityLog;
 use App\Models\Category;
 use App\Models\Client;
 use App\Models\ContactLead;
+use App\Models\OrderProposal;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\ProjectImage;
@@ -43,12 +44,15 @@ class AppServiceProvider extends ServiceProvider
         foreach ([
             Category::class, Client::class, ContactLead::class, Post::class,
             Project::class, ProjectImage::class, Service::class, Setting::class,
-            Slider::class, Team::class, Testimonial::class, User::class,
+            Slider::class, Team::class, Testimonial::class, User::class, OrderProposal::class,
         ] as $model) {
             $model::observe(ActivityLogObserver::class);
         }
 
         Event::listen(Login::class, function (Login $event) {
+            if (! $event->user instanceof User) {
+                return;
+            }
             ActivityLog::create([
                 'user_id' => $event->user->getAuthIdentifier(),
                 'action_type' => 'login',
@@ -59,7 +63,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Event::listen(Logout::class, function (Logout $event) {
-            if (! $event->user) {
+            if (! $event->user instanceof User) {
                 return;
             }
             ActivityLog::create([

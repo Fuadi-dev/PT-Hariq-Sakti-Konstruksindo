@@ -14,6 +14,10 @@ class Service extends Model
         'slug',
         'description',
         'icon_or_image',
+        'unit_label',
+        'hpp_per_unit',
+        'target_margin',
+        'min_margin',
     ];
 
     public function contactLeads(): \Illuminate\Database\Eloquent\Relations\HasMany

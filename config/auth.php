@@ -42,6 +42,12 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // Guard terpisah untuk klien portal order (login Google)
+        'client' => [
+            'driver' => 'session',
+            'provider' => 'client_accounts',
+        ],
     ],
 
     /*
@@ -65,6 +71,11 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
+        ],
+
+        'client_accounts' => [
+            'driver' => 'eloquent',
+            'model' => \App\Models\ClientAccount::class,
         ],
 
         // 'users' => [

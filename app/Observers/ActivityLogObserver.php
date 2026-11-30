@@ -19,6 +19,7 @@ class ActivityLogObserver
         'Category' => 'Kategori',
         'Client' => 'Klien',
         'ContactLead' => 'Pesan Masuk',
+        'OrderProposal' => 'Proposal Order',
         'Post' => 'Artikel',
         'Project' => 'Proyek',
         'ProjectImage' => 'Gambar Proyek',
@@ -53,7 +54,7 @@ class ActivityLogObserver
 
     private function log(string $action, Model $model, string $verb, string $suffix = ''): void
     {
-        if (! Auth::check()) {
+        if (! Auth::guard('web')->check()) {
             return;
         }
 
@@ -61,7 +62,7 @@ class ActivityLogObserver
         $name = $model->title ?? $model->name ?? $model->key ?? $model->email ?? null;
 
         ActivityLog::create([
-            'user_id' => Auth::id(),
+            'user_id' => Auth::guard('web')->id(),
             'action_type' => $action,
             'model_type' => get_class($model),
             'model_id' => $model->getKey(),

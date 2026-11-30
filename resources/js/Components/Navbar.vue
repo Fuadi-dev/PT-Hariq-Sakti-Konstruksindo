@@ -196,7 +196,7 @@ const waUrl = computed(() => {
             <div class="flex items-center gap-3 sm:gap-4">
                 <!-- CTA Button Desktop (Meniru gaya gambar kedua: outline di atas, solid saat scroll) -->
                 <a
-                    :href="getHref('kontak')"
+                    href="/order"
                     class="hidden sm:inline-flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider px-4 sm:px-5 py-2.5 sm:py-2.5 rounded transition-all duration-300 hover:scale-105 active:scale-95 focus:outline-none"
                     :class="[
                         (!isAtTop && isScrolledPastHero)
@@ -206,7 +206,7 @@ const waUrl = computed(() => {
                                 : 'border border-orange-500 bg-orange-600 text-white hover:bg-orange-500 shadow-[0_4px_16px_rgba(249,115,22,0.4)]'
                     ]"
                 >
-                    <span>Konsultasi Gratis</span>
+                    <span>Ajukan Proposal</span>
                     <span class="text-sm transition-transform duration-200 group-hover:translate-x-0.5">&rarr;</span>
                 </a>
 
@@ -294,7 +294,7 @@ const waUrl = computed(() => {
 
                     <!-- CTA Button Mobile -->
                     <a
-                        :href="getHref('kontak')"
+                        href="/order"
                         @click="handleLinkClick"
                         class="inline-flex items-center justify-center text-xs font-bold uppercase tracking-wider px-4 py-3 rounded transition-colors text-center"
                         :class="[
@@ -303,7 +303,7 @@ const waUrl = computed(() => {
                                 : 'bg-orange-600 text-white hover:bg-orange-500'
                         ]"
                     >
-                        Konsultasi Gratis &rarr;
+                        Ajukan Proposal &rarr;
                     </a>
                 </div>
             </div>

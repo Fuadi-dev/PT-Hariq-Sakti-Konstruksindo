@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             SliderSeeder::class,
             ServiceSeeder::class,
             ProjectSeeder::class,
+            OrderProposalSeeder::class,
             TeamSeeder::class,
             PostSeeder::class,
             TestimonialSeeder::class,
