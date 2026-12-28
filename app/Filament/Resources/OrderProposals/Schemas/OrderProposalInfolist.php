@@ -17,7 +17,7 @@ class OrderProposalInfolist
 
         return $schema->components([
             Section::make('Analisis & Saran Sistem (Internal)')
-                ->description('Hanya terlihat oleh admin. Klien tidak melihat angka ini.')
+                ->description('Hanya terlihat oleh admin. Perhitungan sudah memperhitungkan Pajak Konstruksi (PPh 2,2%).')
                 ->columns(3)
                 ->columnSpanFull()
                 ->schema([
@@ -38,22 +38,71 @@ class OrderProposalInfolist
                             default => 'gray',
                         }),
                     TextEntry::make('estimated_hpp')
-                        ->label('Estimasi Total HPP')
+                        ->label('Estimasi Total HPP (Netto)')
                         ->formatStateUsing(fn ($state) => $state ? $rupiah($state) : 'HPP layanan belum diisi'),
                     TextEntry::make('margin_percent')
-                        ->label('Margin dari Budget Klien')
+                        ->label('Margin Aktual (DPP vs HPP)')
                         ->suffix('%'),
                     TextEntry::make('ideal_price')
-                        ->label('Harga Ideal (HPP + Target Margin)')
+                        ->label('Harga Ideal Netto (DPP)')
                         ->formatStateUsing(fn ($state) => $state ? $rupiah($state) : '-'),
-                    TextEntry::make('profit')
-                        ->label('Estimasi Laba Kotor (Budget − HPP)')
-                        ->state(fn (OrderProposal $record) => $record->estimated_hpp
-                            ? $rupiah($record->client_budget - $record->estimated_hpp)
-                            : '-'),
+                    TextEntry::make('tax_amount')
+                        ->label(fn (OrderProposal $record) => 'PPh ' . str_replace('.', ',', rtrim(rtrim(number_format((float) ($record->tax_rate ?? 2.2), 2, '.', ''), '0'), '.')) . '%')
+                        ->formatStateUsing(fn ($state) => $state ? $rupiah($state) : '-'),
+                    TextEntry::make('ideal_price_with_tax')
+                        ->label('Harga Ideal + Pajak')
+                        ->formatStateUsing(fn ($state) => $state ? $rupiah($state) : '-'),
                     TextEntry::make('client_budget')
-                        ->label('Budget Klien Saat Ini')
+                        ->label('Budget Klien (Inc. Pajak)')
                         ->formatStateUsing($rupiah),
+                    TextEntry::make('client_net_budget')
+                        ->label('Budget Klien Netto (DPP)')
+                        ->state(function (OrderProposal $record) use ($rupiah) {
+                            $rate = (float) ($record->tax_rate ?? 2.2);
+                            $net = $rate > 0 ? round($record->client_budget / (1 + $rate / 100), 2) : $record->client_budget;
+
+                            return $rupiah($net);
+                        }),
+                    TextEntry::make('profit')
+                        ->label('Estimasi Laba Kotor (DPP − HPP)')
+                        ->state(function (OrderProposal $record) use ($rupiah) {
+                            if (! $record->estimated_hpp) {
+                                return '-';
+                            }
+                            $rate = (float) ($record->tax_rate ?? 2.2);
+                            $net = $rate > 0 ? round($record->client_budget / (1 + $rate / 100), 2) : $record->client_budget;
+
+                            return $rupiah($net - $record->estimated_hpp);
+                        }),
+                ]),
+
+            Section::make('Rekapitulasi Divisi Pekerjaan (RAB)')
+                ->description('Rincian HPP dan harga penawaran ideal per divisi pekerjaan.')
+                ->columnSpanFull()
+                ->visible(fn (OrderProposal $record) => $record->items()->exists())
+                ->schema([
+                    RepeatableEntry::make('items')
+                        ->hiddenLabel()
+                        ->columns(6)
+                        ->schema([
+                            TextEntry::make('service.title')
+                                ->label('Divisi / Layanan')
+                                ->weight('bold')
+                                ->columnSpan(2),
+                            TextEntry::make('volume_display')
+                                ->label('Volume')
+                                ->state(fn ($record) => $record->quantity . ' × ' . number_format((float) $record->volume, 2, ',', '.') . ' ' . ($record->unit_label ?: 'm2')),
+                            TextEntry::make('estimated_hpp')
+                                ->label('Estimasi HPP')
+                                ->formatStateUsing($rupiah),
+                            TextEntry::make('ideal_price')
+                                ->label('Harga Ideal Netto')
+                                ->formatStateUsing($rupiah),
+                            TextEntry::make('ideal_price_with_tax')
+                                ->label('Total + PPh')
+                                ->weight('bold')
+                                ->formatStateUsing($rupiah),
+                        ]),
                 ]),
 
             Section::make('Data Proposal')
@@ -64,17 +113,18 @@ class OrderProposalInfolist
                     TextEntry::make('client.name')->label('Klien (Akun Google)'),
                     TextEntry::make('client.email')->label('Email Google')->copyable(),
                     TextEntry::make('phone')->label('WhatsApp'),
-                    TextEntry::make('service.title')->label('Layanan'),
                     TextEntry::make('project_name')->label('Nama Proyek'),
                     TextEntry::make('location')->label('Lokasi')->placeholder('-'),
-                    TextEntry::make('quantity')->label('Jumlah Unit'),
-                    TextEntry::make('volume')
-                        ->label('Volume per Unit')
-                        ->suffix(fn (OrderProposal $record) => ' ' . ($record->service?->unit_label ?? '')),
                     TextEntry::make('spec_level')
                         ->label('Kelas Spesifikasi')
                         ->formatStateUsing(fn ($state) => config("hpp.spec_levels.{$state}.label", $state)),
-                    TextEntry::make('notes')->label('Catatan Klien')->placeholder('-')->columnSpan(2),
+                    TextEntry::make('rab_original_name')
+                        ->label('Lampiran File RAB / BoQ')
+                        ->placeholder('Tidak ada file dilampirkan')
+                        ->url(fn (OrderProposal $record) => $record->rab_attachment ? route('admin.proposals.rab-download', $record) : null)
+                        ->openUrlInNewTab()
+                        ->color('primary'),
+                    TextEntry::make('notes')->label('Catatan Klien')->placeholder('-')->columnSpanFull(),
                 ]),
 
             Section::make('Keputusan')
@@ -132,4 +182,3 @@ class OrderProposalInfolist
         ]);
     }
 }
-

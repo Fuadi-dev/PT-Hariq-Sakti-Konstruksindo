@@ -6,19 +6,15 @@ use App\Models\ClientAccount;
 use App\Models\OrderProposal;
 use App\Models\ProposalMessage;
 use App\Models\Service;
-use App\Services\HppAdvisor;
 use Illuminate\Database\Seeder;
 
 class OrderProposalSeeder extends Seeder
 {
     /**
-     * Seed dummy data acuan proyek & proposal HPP.
+     * Seed dummy data acuan proyek & proposal HPP (multi-divisi + PPh 2,2%).
      */
     public function run(): void
     {
-        $advisor = app(HppAdvisor::class);
-
-        // 1. Siapkan akun klien acuan (berdasarkan klien portofolio proyek yang ada)
         $clientSariningsih = ClientAccount::updateOrCreate(
             ['email' => 'pengadaan@rssariningsih.co.id'],
             [
@@ -43,200 +39,212 @@ class OrderProposalSeeder extends Seeder
             ]
         );
 
-        // Jika sudah ada akun Google asli milik user (bukan akun seeder), ikutkan 2 proposal ke akun tersebut
-        // agar langsung tampil juga saat buka Dashboard Klien (/order/dashboard)
         $realUserClient = ClientAccount::whereNotIn('email', [
             'pengadaan@rssariningsih.co.id',
             'sarpras@stpn.ac.id',
             'teknik.vokasi@undip.ac.id',
         ])->first();
 
+        $services = Service::all()->keyBy('slug');
+        $taxRate = (float) config('hpp.tax_rate', 2.2);
+
         $proposals = [
-            // 1. Acuan Proyek Portofolio 1: Pembangunan Gedung Kuliah Universitas (Rekomendasi: ACC | Status: Disetujui)
+            // 1. Multi-Divisi Gedung Rumah Sakit 4 Lantai (Acuan RAB RS PKU — Rekomendasi: ACC | Status: Disetujui)
             [
                 'code' => 'PRP-261114-A001',
-                'client' => $realUserClient ?? $clientUndip,
-                'phone' => '081127776655',
-                'service_slug' => 'desain-dan-bangun-design-and-build',
-                'project_name' => 'Pembangunan Gedung Perkuliahan Terpadu 3 Lantai (Univ A)',
-                'location' => 'Tembalang, Kota Semarang, Jawa Tengah',
-                'quantity' => 1,
-                'volume' => 600, // 600 m2
-                'spec_level' => 'medium', // Pengali 1.25x -> HPP = 1 x 600 x 4.500.000 x 1.25 = Rp 3.375.000.000
-                'client_budget' => 4200000000, // Harga Ideal (+20%) = Rp 4.050.000.000 | Margin Aktual = +24.44% (ACC)
-                'owner_offer' => null,
-                'final_price' => 4200000000,
-                'decided_at' => now()->subDays(2),
-                'notes' => 'Pembangunan konstruksi dan perancangan gedung perkuliahan 3 lantai meliputi pekerjaan arsitektur, struktur beton bertulang K-350, dan utilitas dasar.',
-                'status' => OrderProposal::STATUS_ACCEPTED,
-                'messages' => [
-                    [
-                        'sender' => 'client',
-                        'offer_amount' => 4200000000,
-                        'message' => 'Mengajukan proposal proyek baru dengan anggaran awal.',
-                    ],
-                    [
-                        'sender' => 'owner',
-                        'offer_amount' => 4200000000,
-                        'message' => 'Terima kasih atas pengajuan proposalnya. Berdasarkan evaluasi HPP & spesifikasi Menengah (SNI Komersial), anggaran Rp 4,2 Miliar sudah memenuhi standar kelayakan proyek kami. Proposal kami ACC dan tim engineer akan segera menjadwalkan survei lokasi.',
-                    ],
-                ],
-            ],
-
-            // 2. Acuan Proyek Portofolio 2: Struktur Dinding Penahan RS Sariningsih (Rekomendasi: NEGO | Status: Negosiasi Harga)
-            [
-                'code' => 'PRP-261114-A002',
                 'client' => $realUserClient ?? $clientSariningsih,
                 'phone' => '081223344556',
-                'service_slug' => 'pekerjaan-sipil-dan-struktur',
-                'project_name' => 'Pekerjaan Struktur Dinding Penahan Tanah (Retaining Wall) RS Sariningsih',
-                'location' => 'Jl. LLRE Martadinata No. 9, Kota Bandung',
-                'quantity' => 2,
-                'volume' => 75, // 2 segmen x 75 m3 = 150 m3
-                'spec_level' => 'premium', // Pengali 1.50x -> HPP = 2 x 75 x 3.200.000 x 1.50 = Rp 720.000.000
-                'client_budget' => 795000000, // Harga Ideal (+18%) = Rp 849.600.000 | Margin Aktual = +10.42% (NEGO)
-                'owner_offer' => 835000000,
-                'final_price' => null,
-                'decided_at' => null,
-                'notes' => 'Pekerjaan bekisting sistem, penulangan beton bertulang mutu tinggi K-400, dan pengecoran dinding penahan tanah berpresisi tinggi dengan standar K3 rumah sakit.',
-                'status' => OrderProposal::STATUS_NEGOTIATING,
+                'project_name' => 'Pembangunan Gedung Rumah Sakit 4 Lantai + Rooftop (Multi-Divisi)',
+                'location' => 'Kutowinangun, Kebumen, Jawa Tengah',
+                'spec_level' => 'standard',
+                'client_budget' => 64500000000, // ~Rp 64,5 M (Include PPh 2,2% -> DPP ~63,11 M vs HPP ~51,72 M -> Margin ~+22% ACC)
+                'owner_offer' => null,
+                'final_price' => 64500000000,
+                'decided_at' => now()->subDays(2),
+                'notes' => 'Pembangunan gedung rumah sakit 4 lantai + rooftop luas ±8.120 m2 mencakup pekerjaan struktur bawah & atas, arsitektur ruang medis (X-Ray/OK), serta utilitas MEP lengkap.',
+                'status' => OrderProposal::STATUS_ACCEPTED,
+                'items' => [
+                    ['slug' => 'pekerjaan-sipil-dan-struktur', 'quantity' => 1, 'volume' => 8120],
+                    ['slug' => 'pekerjaan-arsitektur-finishing', 'quantity' => 1, 'volume' => 8120],
+                    ['slug' => 'mekanikal-elektrikal-dan-plumbing-mep', 'quantity' => 1, 'volume' => 8120],
+                ],
                 'messages' => [
                     [
                         'sender' => 'client',
-                        'offer_amount' => 795000000,
-                        'message' => 'Mengajukan proposal proyek baru dengan anggaran awal.',
+                        'offer_amount' => 64500000000,
+                        'message' => 'Mengajukan proposal pembangunan gedung rumah sakit 4 lantai (Struktur, Arsitektur, dan MEP).',
                     ],
                     [
                         'sender' => 'owner',
-                        'offer_amount' => 835000000,
-                        'message' => 'Mengingat lokasi berada di area rumah sakit aktif dengan spesifikasi mutu beton Premium K-400 dan pengamanan K3 ekstra, kami mengajukan penyesuaian harga ke Rp 835.000.000.',
+                        'offer_amount' => 64500000000,
+                        'message' => 'Berdasarkan analisis HPP multi-divisi dan pajak PPh 2,2%, anggaran Rp 64,5 Miliar memenuhi target margin ideal perusahaan. Proposal kami ACC.',
                     ],
                 ],
             ],
 
-            // 3. Acuan Proyek Portofolio 3: Instalasi Ground Tank & Biofilter Terpadu (Rekomendasi: ACC | Status: Menunggu Review)
+            // 2. Multi-Divisi Gedung Kampus (Acuan RAB Universitas Safin Pati — Rekomendasi: NEGO | Status: Negosiasi Harga)
+            [
+                'code' => 'PRP-261114-A002',
+                'client' => $realUserClient ?? $clientUndip,
+                'phone' => '081127776655',
+                'project_name' => 'Pembangunan Gedung Kampus Terpadu & Jalan Kawasan',
+                'location' => 'Pati, Jawa Tengah',
+                'spec_level' => 'standard',
+                'client_budget' => 16500000000, // HPP ~14,19 M -> DPP ~16,14 M -> Margin ~+13,7% (NEGO)
+                'owner_offer' => 17400000000,
+                'final_price' => null,
+                'decided_at' => null,
+                'notes' => 'Pembangunan gedung kuliah 2.000 m2 (Struktur, Arsitektur, MEP) ditambah perkerasan jalan akses & area parkir 1.500 m2.',
+                'status' => OrderProposal::STATUS_NEGOTIATING,
+                'items' => [
+                    ['slug' => 'pekerjaan-sipil-dan-struktur', 'quantity' => 1, 'volume' => 2000],
+                    ['slug' => 'pekerjaan-arsitektur-finishing', 'quantity' => 1, 'volume' => 2000],
+                    ['slug' => 'mekanikal-elektrikal-dan-plumbing-mep', 'quantity' => 1, 'volume' => 2000],
+                    ['slug' => 'pekerjaan-infrastruktur', 'quantity' => 1, 'volume' => 1500],
+                ],
+                'messages' => [
+                    [
+                        'sender' => 'client',
+                        'offer_amount' => 16500000000,
+                        'message' => 'Mengajukan proposal pembangunan gedung kampus & infrastruktur parkir.',
+                    ],
+                    [
+                        'sender' => 'owner',
+                        'offer_amount' => 17400000000,
+                        'message' => 'Berdasarkan rekapitulasi 4 divisi pekerjaan termasuk PPh 2,2%, kami mengajukan penyesuaian harga ke Rp 17.400.000.000 agar standar mutu struktur dan MEP tetap optimal.',
+                    ],
+                ],
+            ],
+
+            // 3. Instalasi MEP Ground Tank & Biofilter Terpadu (Rekomendasi: ACC | Status: Menunggu Review)
             [
                 'code' => 'PRP-261114-A003',
                 'client' => $clientUndip,
                 'phone' => '081127776655',
-                'service_slug' => 'mekanikal-elektrikal-dan-plumbing-mep',
                 'project_name' => 'Instalasi Ground Tank Air Bersih & Sistem IPAL Biofilter Terpadu',
                 'location' => 'Kampus Vokasi UNDIP, Semarang',
-                'quantity' => 2,
-                'volume' => 120, // 2 titik x 120 m2 = 240 m2
-                'spec_level' => 'standard', // Pengali 1.00x -> HPP = 2 x 120 x 1.200.000 x 1.00 = Rp 288.000.000
-                'client_budget' => 360000000, // Harga Ideal (+22%) = Rp 351.360.000 | Margin Aktual = +25.00% (ACC)
+                'spec_level' => 'standard',
+                'client_budget' => 610000000, // 2 x 120 x 1.960.000 = 470,4 jt -> DPP 596,87 jt -> Margin +26,88% (ACC)
                 'owner_offer' => null,
                 'final_price' => null,
                 'decided_at' => null,
-                'notes' => 'Penggalian lahan, penempatan tangki biofilter bawah tanah kapasitas 30 m3, instalasi pompa booster otomatis, panel kontrol elektrikal, serta jaringan perpipaan ramah lingkungan.',
+                'notes' => 'Penggalian lahan, penempatan tangki biofilter bawah tanah kapasitas 30 m3, instalasi pompa booster otomatis, dan panel kontrol elektrikal.',
                 'status' => OrderProposal::STATUS_PENDING,
+                'items' => [
+                    ['slug' => 'mekanikal-elektrikal-dan-plumbing-mep', 'quantity' => 2, 'volume' => 120],
+                ],
                 'messages' => [
                     [
                         'sender' => 'client',
-                        'offer_amount' => 360000000,
-                        'message' => 'Mengajukan proposal proyek baru dengan anggaran awal.',
+                        'offer_amount' => 610000000,
+                        'message' => 'Mengajukan proposal instalasi MEP ground tank & IPAL biofilter.',
                     ],
                 ],
             ],
 
-            // 4. Studi Kasus Renovasi Komersial (Rekomendasi: NEGO | Status: Menunggu Review)
+            // 4. Renovasi & Fit-Out Poliklinik + MEP (Rekomendasi: NEGO | Status: Menunggu Review)
             [
                 'code' => 'PRP-261114-A004',
                 'client' => $clientSariningsih,
                 'phone' => '081223344556',
-                'service_slug' => 'renovasi-dan-fit-out-interior',
-                'project_name' => 'Renovasi & Fit-Out Ruang Poliklinik Spesialis & Lobby Utama',
+                'project_name' => 'Renovasi & Fit-Out Ruang Poliklinik Spesialis & Utilitas',
                 'location' => 'Bandung Wetan, Kota Bandung',
-                'quantity' => 4,
-                'volume' => 45, // 4 ruangan x 45 m2 = 180 m2
-                'spec_level' => 'medium', // Pengali 1.25x -> HPP = 4 x 45 x 2.750.000 x 1.25 = Rp 618.750.000
-                'client_budget' => 690000000, // Harga Ideal (+20%) = Rp 742.500.000 | Margin Aktual = +11.52% (NEGO)
+                'spec_level' => 'medium',
+                'client_budget' => 1210000000, // HPP = (180*2.75jt + 180*1.96jt)*1.25 = 1.059,75 jt -> DPP 1.183,95 jt -> Margin +11,72% (NEGO)
                 'owner_offer' => null,
                 'final_price' => null,
                 'decided_at' => null,
-                'notes' => 'Perombakan partisi gypsum tahan api, pemasangan lantai vinyl antibakteri standar medis, plafon akustik, serta tata pencahayaan LED hemat energi.',
+                'notes' => 'Perombakan partisi gypsum tahan api, lantai vinyl antibakteri medis, plafon akustik, dan penyesuaian instalasi tata udara/listrik ruang poliklinik.',
                 'status' => OrderProposal::STATUS_PENDING,
+                'items' => [
+                    ['slug' => 'renovasi-dan-fit-out-interior', 'quantity' => 4, 'volume' => 45],
+                    ['slug' => 'mekanikal-elektrikal-dan-plumbing-mep', 'quantity' => 4, 'volume' => 45],
+                ],
                 'messages' => [
                     [
                         'sender' => 'client',
-                        'offer_amount' => 690000000,
-                        'message' => 'Mengajukan proposal proyek baru dengan anggaran awal.',
+                        'offer_amount' => 1210000000,
+                        'message' => 'Mengajukan proposal renovasi 4 ruang poliklinik beserta utilitas MEP.',
                     ],
                 ],
             ],
 
-            // 5. Studi Kasus Proyek Infrastruktur di Bawah HPP (Rekomendasi: REJECT | Status: Ditolak)
+            // 5. Proyek Infrastruktur di Bawah HPP (Rekomendasi: REJECT | Status: Ditolak)
             [
                 'code' => 'PRP-261114-A005',
                 'client' => $clientStpn,
                 'phone' => '081328889900',
-                'service_slug' => 'pekerjaan-infrastruktur',
                 'project_name' => 'Perkerasan Jalan Akses Rigid Pavement & Saluran Drainase U-Ditch',
                 'location' => 'Gamping, Sleman, DI Yogyakarta',
-                'quantity' => 1,
-                'volume' => 800, // 800 m2
-                'spec_level' => 'standard', // Pengali 1.00x -> HPP = 1 x 800 x 950.000 x 1.00 = Rp 760.000.000
-                'client_budget' => 680000000, // Harga Ideal (+18%) = Rp 896.800.000 | Margin Aktual = -10.53% (REJECT / Rugi)
+                'spec_level' => 'standard',
+                'client_budget' => 680000000, // HPP = 800 x 950.000 = 760 jt -> DPP 665,36 jt -> Margin -12,45% (REJECT)
                 'owner_offer' => null,
                 'final_price' => null,
                 'decided_at' => now()->subDay(),
-                'notes' => 'Pekerjaan pemadatan sub-base, pengecoran jalan akses beton tebal 20 cm, dan pemasangan saluran drainase beton pracetak U-Ditch sepanjang kawasan parkir.',
+                'notes' => 'Pekerjaan pemadatan sub-base, pengecoran jalan akses beton tebal 20 cm, dan pemasangan saluran drainase beton pracetak U-Ditch.',
                 'status' => OrderProposal::STATUS_REJECTED,
+                'items' => [
+                    ['slug' => 'pekerjaan-infrastruktur', 'quantity' => 1, 'volume' => 800],
+                ],
                 'messages' => [
                     [
                         'sender' => 'client',
                         'offer_amount' => 680000000,
-                        'message' => 'Mengajukan proposal proyek baru dengan anggaran awal.',
+                        'message' => 'Mengajukan proposal perkerasan jalan akses & saluran drainase.',
                     ],
                     [
                         'sender' => 'owner',
                         'offer_amount' => null,
-                        'message' => 'Mohon maaf, anggaran Rp 680.000.000 masih berada di bawah estimasi HPP dasar material & alat berat (Rp 760.000.000) untuk luas 800 m2. Silakan ajukan kembali dengan penyesuaian volume atau anggaran.',
+                        'message' => 'Mohon maaf, anggaran Rp 680.000.000 (DPP Rp 665,36 Juta setelah PPh 2,2%) masih berada di bawah estimasi HPP dasar Rp 760.000.000 untuk luas 800 m2.',
                     ],
                 ],
             ],
         ];
 
         foreach ($proposals as $item) {
-            $service = Service::where('slug', $item['service_slug'])->first();
-            if (! $service) {
+            $rawItems = [];
+            foreach ($item['items'] as $row) {
+                $svc = $services[$row['slug']] ?? null;
+                if ($svc) {
+                    $rawItems[] = [
+                        'service' => $svc,
+                        'quantity' => $row['quantity'],
+                        'volume' => (float) $row['volume'],
+                    ];
+                }
+            }
+
+            if (empty($rawItems)) {
                 continue;
             }
 
-            $calc = $advisor->analyze(
-                $service,
-                $item['quantity'],
-                (float) $item['volume'],
-                $item['spec_level'],
-                (float) $item['client_budget'],
-            );
+            $proposal = OrderProposal::firstOrNew(['code' => $item['code']]);
+            $proposal->fill([
+                'client_account_id' => $item['client']->id,
+                'service_id' => $rawItems[0]['service']->id,
+                'project_name' => $item['project_name'],
+                'location' => $item['location'],
+                'phone' => $item['phone'],
+                'quantity' => (int) collect($rawItems)->sum('quantity'),
+                'volume' => (float) collect($rawItems)->sum(fn ($i) => $i['quantity'] * $i['volume']),
+                'spec_level' => $item['spec_level'],
+                'notes' => $item['notes'],
+                'client_budget' => $item['client_budget'],
+                'tax_rate' => $taxRate,
+                'status' => $item['status'],
+                'owner_offer' => $item['owner_offer'],
+                'final_price' => $item['final_price'],
+                'decided_at' => $item['decided_at'],
+            ]);
 
-            $proposal = OrderProposal::updateOrCreate(
-                ['code' => $item['code']],
-                [
-                    'client_account_id' => $item['client']->id,
-                    'service_id' => $service->id,
-                    'project_name' => $item['project_name'],
-                    'location' => $item['location'],
-                    'phone' => $item['phone'],
-                    'quantity' => $item['quantity'],
-                    'volume' => $item['volume'],
-                    'spec_level' => $item['spec_level'],
-                    'notes' => $item['notes'],
-                    'client_budget' => $item['client_budget'],
-                    'estimated_hpp' => $calc['total_hpp'],
-                    'ideal_price' => $calc['ideal_price'],
-                    'margin_percent' => $calc['margin_percent'],
-                    'recommendation' => $calc['recommendation'],
-                    'status' => $item['status'],
-                    'owner_offer' => $item['owner_offer'],
-                    'final_price' => $item['final_price'],
-                    'decided_at' => $item['decided_at'],
-                ]
-            );
+            $result = $proposal->reanalyze($rawItems);
+            $proposal->save();
 
-            // Bersihkan dan isi ulang pesan negosiasi agar idempotent
+            $proposal->items()->delete();
+            foreach ($result['items'] as $analyzedItem) {
+                $proposal->items()->create($analyzedItem);
+            }
+
             $proposal->messages()->delete();
             foreach ($item['messages'] as $msg) {
                 ProposalMessage::create([

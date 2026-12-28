@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\OrderProposalDocumentController;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
@@ -36,7 +37,14 @@ Route::prefix('order')->group(function () {
         Route::get('/proposals/create', [OrderPortalController::class, 'create'])->name('order.create');
         Route::post('/proposals', [OrderPortalController::class, 'store'])->middleware('throttle:10,1')->name('order.store');
         Route::get('/proposals/{code}', [OrderPortalController::class, 'show'])->name('order.show');
+        Route::get('/proposals/{code}/rab', [OrderPortalController::class, 'downloadRab'])->name('order.rab.download');
         Route::post('/proposals/{code}/accept', [OrderPortalController::class, 'accept'])->name('order.accept');
         Route::post('/proposals/{code}/counter', [OrderPortalController::class, 'counter'])->name('order.counter');
     });
+});
+
+// Dokumen RAB & Cetak PDF khusus Admin Panel (guard web)
+Route::middleware('auth:web')->prefix('admin/order-proposals')->group(function () {
+    Route::get('/{proposal}/rab-print', [OrderProposalDocumentController::class, 'printRab'])->name('admin.proposals.rab-print');
+    Route::get('/{proposal}/rab-download', [OrderProposalDocumentController::class, 'downloadRab'])->name('admin.proposals.rab-download');
 });

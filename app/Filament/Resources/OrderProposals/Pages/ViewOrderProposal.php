@@ -19,6 +19,21 @@ class ViewOrderProposal extends ViewRecord
         $isPending = fn (OrderProposal $record) => $record->status === OrderProposal::STATUS_PENDING;
 
         return [
+            Action::make('print_rab')
+                ->label('Cetak / PDF Rekap RAB')
+                ->icon('heroicon-o-printer')
+                ->color('primary')
+                ->url(fn (OrderProposal $record) => route('admin.proposals.rab-print', $record))
+                ->openUrlInNewTab(),
+
+            Action::make('download_rab')
+                ->label('Unduh RAB Klien')
+                ->icon('heroicon-o-document-arrow-down')
+                ->color('gray')
+                ->visible(fn (OrderProposal $record) => filled($record->rab_attachment))
+                ->url(fn (OrderProposal $record) => route('admin.proposals.rab-download', $record))
+                ->openUrlInNewTab(),
+
             Action::make('accept')
                 ->label('ACC Proposal')
                 ->icon('heroicon-o-check-circle')
@@ -55,20 +70,20 @@ class ViewOrderProposal extends ViewRecord
                 ->modalHeading('Ajukan penawaran balik ke klien')
                 ->schema(fn (OrderProposal $record) => [
                     TextInput::make('offer')
-                        ->label('Harga Penawaran Owner')
+                        ->label('Harga Penawaran Owner (Include PPh)')
                         ->numeric()
                         ->prefix('Rp')
                         ->minValue(1)
                         ->required()
-                        ->default($record->ideal_price ?: null)
-                        ->helperText($record->ideal_price
-                            ? 'Default diisi harga ideal sistem (HPP + target margin).'
+                        ->default($record->ideal_price_with_tax ?: ($record->ideal_price ?: null))
+                        ->helperText(($record->ideal_price_with_tax ?: $record->ideal_price)
+                            ? 'Default diisi harga ideal sistem (HPP + target margin + PPh 2,2%).'
                             : null),
                     Textarea::make('message')
                         ->label('Pesan untuk klien')
                         ->required()
                         ->rows(4)
-                        ->default('Terima kasih atas pengajuannya. Berdasarkan volume dan spesifikasi yang diajukan, berikut penawaran terbaik dari kami.'),
+                        ->default('Terima kasih atas pengajuannya. Berdasarkan rekapitulasi divisi pekerjaan, volume, dan spesifikasi yang diajukan, berikut penawaran terbaik dari kami (termasuk pajak konstruksi).'),
                 ])
                 ->action(function (array $data, OrderProposal $record) {
                     $record->update([
@@ -125,4 +140,3 @@ class ViewOrderProposal extends ViewRecord
         ];
     }
 }
-

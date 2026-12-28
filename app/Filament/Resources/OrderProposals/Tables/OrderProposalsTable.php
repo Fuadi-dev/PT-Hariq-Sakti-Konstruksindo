@@ -18,11 +18,15 @@ class OrderProposalsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn ($query) => $query->with(['client', 'service', 'items.service']))
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('code')->label('Kode')->searchable()->copyable(),
                 TextColumn::make('client.name')->label('Klien')->searchable()->sortable(),
-                TextColumn::make('service.title')->label('Layanan')->searchable()->limit(28),
+                TextColumn::make('service_summary')
+                    ->label('Divisi / Layanan')
+                    ->state(fn (OrderProposal $record) => $record->serviceSummary())
+                    ->limit(32),
                 TextColumn::make('project_name')->label('Proyek')->searchable()->limit(28),
                 TextColumn::make('client_budget')
                     ->label('Budget Klien')
@@ -83,4 +87,3 @@ class OrderProposalsTable
             ]);
     }
 }
-

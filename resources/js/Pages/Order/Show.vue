@@ -11,6 +11,14 @@ interface Message {
     created_at: string;
 }
 
+interface ProposalItem {
+    id: number;
+    service: string;
+    quantity: number;
+    volume: number;
+    unit_label: string;
+}
+
 interface ProposalDetail {
     code: string;
     project_name: string;
@@ -28,6 +36,9 @@ interface ProposalDetail {
     unit_label: string;
     spec_label: string;
     notes: string | null;
+    rab_original_name: string | null;
+    rab_download_url: string | null;
+    items: ProposalItem[];
     messages: Message[];
 }
 
@@ -160,16 +171,42 @@ const inputClass =
             <aside class="bg-white border border-zinc-200 rounded-2xl p-6 h-fit">
                 <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-600 mb-4">Ringkasan Proposal</h2>
                 <dl class="grid gap-3 text-sm">
-                    <div><dt class="text-xs text-zinc-500">Layanan</dt><dd class="font-semibold text-zinc-900">{{ proposal.service }}</dd></div>
+                    <div>
+                        <dt class="text-xs text-zinc-500">Lingkup / Divisi Pekerjaan</dt>
+                        <dd v-if="proposal.items && proposal.items.length" class="mt-1.5 grid gap-2">
+                            <div
+                                v-for="(item, idx) in proposal.items"
+                                :key="item.id"
+                                class="rounded-lg bg-zinc-50 border border-zinc-200 px-3 py-2"
+                            >
+                                <p class="font-semibold text-zinc-900 text-xs">{{ idx + 1 }}. {{ item.service }}</p>
+                                <p class="text-[11px] text-zinc-500 mt-0.5">
+                                    {{ item.quantity }} unit × {{ Number(item.volume).toLocaleString('id-ID') }} {{ item.unit_label }}
+                                    = <strong>{{ (item.quantity * Number(item.volume)).toLocaleString('id-ID') }} {{ item.unit_label }}</strong>
+                                </p>
+                            </div>
+                        </dd>
+                        <dd v-else class="font-semibold text-zinc-900">
+                            {{ proposal.service }} ({{ proposal.quantity }} × {{ proposal.volume }} {{ proposal.unit_label }})
+                        </dd>
+                    </div>
                     <div><dt class="text-xs text-zinc-500">Lokasi</dt><dd class="font-semibold text-zinc-900">{{ proposal.location || '-' }}</dd></div>
-                    <div><dt class="text-xs text-zinc-500">Jumlah Unit</dt><dd class="font-semibold text-zinc-900">{{ proposal.quantity }}</dd></div>
-                    <div><dt class="text-xs text-zinc-500">Volume per Unit</dt><dd class="font-semibold text-zinc-900">{{ proposal.volume }} {{ proposal.unit_label }}</dd></div>
                     <div><dt class="text-xs text-zinc-500">Spesifikasi</dt><dd class="font-semibold text-zinc-900">{{ proposal.spec_label }}</dd></div>
-                    <div><dt class="text-xs text-zinc-500">Budget Saat Ini</dt><dd class="font-semibold text-zinc-900">{{ formatRupiah(proposal.client_budget) }}</dd></div>
+                    <div><dt class="text-xs text-zinc-500">Budget Saat Ini (Inc. Pajak)</dt><dd class="font-semibold text-zinc-900">{{ formatRupiah(proposal.client_budget) }}</dd></div>
+                    <div v-if="proposal.rab_download_url">
+                        <dt class="text-xs text-zinc-500">Lampiran File RAB / BoQ</dt>
+                        <dd class="mt-1">
+                            <a
+                                :href="proposal.rab_download_url"
+                                class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-orange hover:underline"
+                            >
+                                ↓ {{ proposal.rab_original_name || 'Unduh File RAB' }}
+                            </a>
+                        </dd>
+                    </div>
                     <div v-if="proposal.notes"><dt class="text-xs text-zinc-500">Catatan</dt><dd class="text-zinc-700 whitespace-pre-line">{{ proposal.notes }}</dd></div>
                 </dl>
             </aside>
         </div>
     </OrderShell>
 </template>
-
