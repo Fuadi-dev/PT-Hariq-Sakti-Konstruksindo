@@ -28,6 +28,7 @@ class OrderProposalsTable
                     ->state(fn (OrderProposal $record) => $record->serviceSummary())
                     ->limit(32),
                 TextColumn::make('project_name')->label('Proyek')->searchable()->limit(28),
+                TextColumn::make('deadline')->label('Target Selesai')->date('d M Y')->placeholder('-')->sortable(),
                 TextColumn::make('client_budget')
                     ->label('Budget Klien')
                     ->formatStateUsing(fn ($state) => self::rupiah($state))

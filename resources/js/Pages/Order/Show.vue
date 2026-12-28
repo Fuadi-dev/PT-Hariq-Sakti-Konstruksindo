@@ -22,6 +22,7 @@ interface ProposalItem {
 interface ProposalDetail {
     code: string;
     project_name: string;
+    deadline: string | null;
     service: string | null;
     client_budget: number;
     owner_offer: number | null;
@@ -191,6 +192,7 @@ const inputClass =
                         </dd>
                     </div>
                     <div><dt class="text-xs text-zinc-500">Lokasi</dt><dd class="font-semibold text-zinc-900">{{ proposal.location || '-' }}</dd></div>
+                    <div><dt class="text-xs text-zinc-500">Target Selesai</dt><dd class="font-semibold text-zinc-900">{{ proposal.deadline || 'Belum ditentukan' }}</dd></div>
                     <div><dt class="text-xs text-zinc-500">Spesifikasi</dt><dd class="font-semibold text-zinc-900">{{ proposal.spec_label }}</dd></div>
                     <div><dt class="text-xs text-zinc-500">Budget Saat Ini (Inc. Pajak)</dt><dd class="font-semibold text-zinc-900">{{ formatRupiah(proposal.client_budget) }}</dd></div>
                     <div v-if="proposal.rab_download_url">

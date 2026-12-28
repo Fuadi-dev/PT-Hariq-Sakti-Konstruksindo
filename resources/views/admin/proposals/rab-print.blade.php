@@ -199,6 +199,7 @@
 
         <div class="meta-grid">
             <div class="meta-row"><span class="meta-label">Nama Proyek</span><span class="meta-val">: {{ $proposal->project_name }}</span></div>
+            <div class="meta-row"><span class="meta-label">Target Selesai</span><span class="meta-val">: {{ $proposal->deadline?->format('d F Y') ?? '-' }}</span></div>
             <div class="meta-row"><span class="meta-label">Klien / Pemohon</span><span class="meta-val">: {{ $proposal->client?->name ?? '-' }}</span></div>
             <div class="meta-row"><span class="meta-label">Lokasi Proyek</span><span class="meta-val">: {{ $proposal->location ?: '-' }}</span></div>
             <div class="meta-row"><span class="meta-label">Kontak WhatsApp</span><span class="meta-val">: {{ $proposal->phone }}</span></div>

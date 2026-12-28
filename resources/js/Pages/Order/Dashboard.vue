@@ -6,6 +6,7 @@ import { formatRupiah, statusClass } from '@/lib/order';
 interface ProposalSummary {
     code: string;
     project_name: string;
+    deadline: string | null;
     service: string | null;
     client_budget: number;
     owner_offer: number | null;
@@ -52,6 +53,7 @@ defineProps<{
                         <p class="text-[11px] font-mono text-zinc-500">{{ p.code }} • {{ p.created_at }}</p>
                         <h3 class="text-base font-display font-bold text-zinc-950 mt-1">{{ p.project_name }}</h3>
                         <p class="text-xs text-zinc-600 mt-0.5">{{ p.service }}</p>
+                        <p v-if="p.deadline" class="text-xs text-zinc-600 mt-1">Target selesai: <span class="font-semibold">{{ p.deadline }}</span></p>
                     </div>
                     <div class="sm:text-right">
                         <span class="inline-block px-3 py-1 rounded-full border text-[11px] font-bold uppercase tracking-wider" :class="statusClass(p.status)">

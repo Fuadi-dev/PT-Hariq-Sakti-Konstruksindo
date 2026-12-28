@@ -22,6 +22,7 @@ const props = defineProps<{
 
 const form = useForm({
     project_name: '',
+    deadline: '',
     location: '',
     phone: '',
     spec_level: props.spec_levels[0]?.value ?? 'standard',
@@ -105,6 +106,12 @@ const labelClass = 'block text-xs font-bold uppercase tracking-wider text-zinc-6
                     <label :class="labelClass">Lokasi Proyek</label>
                     <input v-model="form.location" type="text" placeholder="Kota / kabupaten" :class="inputClass" />
                     <p v-if="form.errors.location" class="mt-1 text-xs text-rose-600">{{ form.errors.location }}</p>
+                </div>
+                <div>
+                    <label :class="labelClass">Target Tanggal Selesai (Opsional)</label>
+                    <input v-model="form.deadline" type="date" :class="inputClass" />
+                    <p class="mt-1 text-[11px] text-zinc-500">Pilih tanggal rencana proyek selesai, jika sudah ditentukan.</p>
+                    <p v-if="form.errors.deadline" class="mt-1 text-xs text-rose-600">{{ form.errors.deadline }}</p>
                 </div>
                 <div>
                     <label :class="labelClass">Nomor WhatsApp Aktif</label>

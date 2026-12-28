@@ -14,7 +14,7 @@ class OrderProposal extends Model
     public const STATUS_REJECTED = 'rejected';
 
     protected $fillable = [
-        'code', 'client_account_id', 'service_id', 'project_name', 'location', 'phone',
+        'code', 'client_account_id', 'service_id', 'project_name', 'deadline', 'location', 'phone',
         'quantity', 'volume', 'spec_level', 'notes', 'rab_attachment', 'rab_original_name',
         'client_budget', 'estimated_hpp', 'ideal_price', 'tax_rate', 'tax_amount',
         'ideal_price_with_tax', 'margin_percent', 'recommendation',
@@ -32,6 +32,7 @@ class OrderProposal extends Model
         'owner_offer' => 'float',
         'final_price' => 'float',
         'volume' => 'float',
+        'deadline' => 'date',
         'decided_at' => 'datetime',
     ];
 

@@ -114,6 +114,7 @@ class OrderProposalInfolist
                     TextEntry::make('client.email')->label('Email Google')->copyable(),
                     TextEntry::make('phone')->label('WhatsApp'),
                     TextEntry::make('project_name')->label('Nama Proyek'),
+                    TextEntry::make('deadline')->label('Target Selesai')->date('d M Y')->placeholder('-'),
                     TextEntry::make('location')->label('Lokasi')->placeholder('-'),
                     TextEntry::make('spec_level')
                         ->label('Kelas Spesifikasi')

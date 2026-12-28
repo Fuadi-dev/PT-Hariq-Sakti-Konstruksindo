@@ -74,6 +74,7 @@ class OrderPortalController extends Controller
 
         $data = $request->validate([
             'project_name' => ['required', 'string', 'max:150'],
+            'deadline' => ['nullable', 'date', 'after_or_equal:today'],
             'location' => ['nullable', 'string', 'max:200'],
             'phone' => ['required', 'string', 'regex:/^[0-9+\-\s]{8,20}$/'],
             'spec_level' => ['required', Rule::in(array_keys(config('hpp.spec_levels')))],
@@ -86,6 +87,7 @@ class OrderPortalController extends Controller
             'items.*.volume' => ['required', 'numeric', 'min:0.01', 'max:10000000'],
         ], [
             'phone.regex' => 'Nomor WhatsApp tidak valid.',
+            'deadline.after_or_equal' => 'Tanggal target selesai tidak boleh sebelum hari ini.',
             'client_budget.min' => 'Budget harus lebih dari 0.',
             'items.required' => 'Pilih minimal 1 divisi pekerjaan.',
             'items.*.service_id.required' => 'Layanan pada setiap divisi wajib dipilih.',
@@ -115,6 +117,7 @@ class OrderPortalController extends Controller
             $proposal = new OrderProposal([
                 'service_id' => $firstItem['service']->id,
                 'project_name' => $data['project_name'],
+                'deadline' => $data['deadline'] ?? null,
                 'location' => $data['location'] ?? null,
                 'phone' => $data['phone'],
                 'quantity' => (int) collect($rawItems)->sum('quantity'),
@@ -242,6 +245,7 @@ class OrderPortalController extends Controller
         return [
             'code' => $p->code,
             'project_name' => $p->project_name,
+            'deadline' => $p->deadline?->format('d M Y'),
             'service' => $p->serviceSummary(),
             'client_budget' => $p->client_budget,
             'owner_offer' => $p->owner_offer,

@@ -5,6 +5,9 @@
 .env.production
 .phpactor.json
 .phpunit.result.cache
+.mcp.json
+AGENTS.md
+opencode.json
 /.codex
 /.cursor/
 /.idea
@@ -24,6 +27,8 @@
 /storage/*.key
 /storage/pail
 /vendor
+/.agents
+/.claude
 _ide_helper.php
 Homestead.json
 Homestead.yaml
